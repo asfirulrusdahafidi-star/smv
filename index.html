@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#174a7e">
+<title>Dashboard SMV Produk</title>
+<style>
+:root{--navy:#173f68;--blue:#2563eb;--purple:#7655c9;--ink:#1f2937;--muted:#64748b;--line:#e2e8f0;--bg:#f4f7fb;--white:#fff;--green:#15803d;--red:#dc2626}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
+header{background:linear-gradient(115deg,#173f68,#315fa5 65%,#7655c9);color:white;padding:24px max(20px,calc((100% - 1240px)/2))}
+header h1{margin:0 0 6px;font-size:25px}header p{margin:0;color:#e5edff;font-size:13px}
+main{max-width:1240px;margin:22px auto;padding:0 18px 40px}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:17px;box-shadow:0 3px 12px #183a5a0a;margin-bottom:16px}
+.toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:6px;min-width:150px;flex:1}
+label{font-size:12px;font-weight:700;color:#475569}
+input,select{font:inherit;border:1px solid #cbd5e1;border-radius:8px;padding:10px 11px;background:#fff;color:#1e293b;min-width:0;width:100%}
+input:focus,select:focus{outline:2px solid #bfdbfe;border-color:#3b82f6}
+button{border:0;border-radius:8px;padding:10px 13px;font-weight:700;cursor:pointer;font-size:13px;transition:.15s}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:var(--blue);color:#fff}.purple{background:var(--purple);color:#fff}.soft{background:#eef2ff;color:#334a83}.neutral{background:#e9eef5;color:#334155}.danger{background:#fee2e2;color:#991b1b}.success{background:#dcfce7;color:#166534}
+button:hover:not(:disabled){filter:brightness(.96);transform:translateY(-1px)}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.metric{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px}
+.metric .k{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.metric .v{font-size:22px;font-weight:800;color:var(--navy);margin-top:7px;overflow-wrap:anywhere}
+.metric .hint{font-size:11px;color:var(--muted);margin-top:4px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:920px;background:#fff}
+th{background:#edf3fb;color:#24496f;text-align:left;font-size:12px;padding:12px 9px;white-space:nowrap}
+td{padding:9px;border-top:1px solid #edf0f4;vertical-align:middle;font-size:12px}
+td input{padding:8px;font-size:12px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timer{font-variant-numeric:tabular-nums;font-weight:800;color:#183f69;font-size:14px;white-space:nowrap}
+.timer.running{color:#15803d}
+.actions{display:flex;gap:5px;flex-wrap:wrap}
+.actions button{padding:7px 9px;font-size:11px}
+.process-name{min-width:210px}
+.smallnote{font-size:12px;color:var(--muted);line-height:1.5}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.sectionhead h2{font-size:16px;margin:0;color:var(--navy)}
+.badge{display:inline-block;background:#eff6ff;color:#1d4ed8;padding:5px 8px;border-radius:20px;font-size:11px;font-weight:700}
+.footer-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.empty{text-align:center;color:var(--muted);padding:24px}
+.status{font-size:11px;color:var(--green);font-weight:700;margin-left:auto}
+@media(max-width:760px){header{padding:20px}header h1{font-size:21px}main{margin:14px auto;padding:0 10px 28px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric .v{font-size:18px}.panel{padding:13px}.toolbar .field{min-width:130px}}
+@media print{body{background:#fff}header{background:#fff;color:#111;padding:0 0 12px}header p{color:#444}main{max-width:none;margin:0;padding:0}.panel,.metric{box-shadow:none}.no-print,button{display:none!important}.metrics{grid-template-columns:repeat(4,1fr)}table{min-width:0}th,td{font-size:9px;padding:5px}td input{border:0;padding:0} .table-wrap{overflow:visible;border:0}}
+</style>
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dashboard SMV">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+<header>
+  <h1>Dashboard SMV Produk</h1>
+  <p>Pencatatan waktu proses produksi, stopwatch per proses, dan rekap SMV setiap artikel.</p>
+</header>
+
+<div id="pwaInstallBar" class="no-print" style="display:none;max-width:1240px;margin:12px auto;padding:0 18px">
+<button id="pwaInstallBtn" class="primary" style="width:100%">Install Aplikasi Dashboard SMV</button>
+<div id="pwaInstallHelp" class="smallnote" style="margin-top:6px"></div>
+</div>
+<main>
+  <section class="panel no-print">
+    <div class="toolbar">
+      <div class="field" style="flex:2;min-width:220px">
+        <label for="articleSelect">Pilih Artikel Produk</label>
+        <select id="articleSelect"></select>
+      </div>
+      <button class="primary" id="addArticleBtn">＋ Tambah Artikel</button>
+      <button class="soft" id="renameArticleBtn">Edit Nama Artikel</button>
+      <button class="danger" id="deleteArticleBtn">Hapus Artikel</button>
+    </div>
+    <div class="toolbar" style="margin-top:13px">
+      <div class="field">
+        <label for="rateInput">Nilai Pengali SMV (Rp/menit)</label>
+        <input id="rateInput" type="number" min="0" step="0.01">
+      </div>
+      <div class="field">
+        <label>Unit Stopwatch</label>
+        <input value="Detik (3 angka di belakang koma)" readonly>
+      </div>
+      <div class="field">
+        <label>Konversi perhitungan</label>
+        <input value="Detik ÷ 60 = menit" readonly>
+      </div>
+      <div class="status" id="saveStatus">Tersimpan otomatis di perangkat ini</div>
+    </div>
+  </section>
+
+  <section class="metrics">
+    <div class="metric"><div class="k">Jumlah Proses</div><div class="v" id="processCount">0</div><div class="hint">Item proses pada artikel</div></div>
+    <div class="metric"><div class="k">Total Lead Time</div><div class="v" id="totalSeconds">0,000 dtk</div><div class="hint" id="totalMinutes">0,000 menit</div></div>
+    <div class="metric"><div class="k">Total SMV Produk</div><div class="v" id="totalSmv">Rp0</div><div class="hint">Akumulasi SMV seluruh proses</div></div>
+    <div class="metric"><div class="k">Proses Terukur</div><div class="v" id="measuredCount">0 / 0</div><div class="hint">Lead time sudah terisi</div></div>
+  </section>
+
+  <section class="panel">
+    <div class="sectionhead">
+      <div><h2 id="tableTitle">Daftar Proses</h2><div class="smallnote">Isi lead time manual dalam detik atau gunakan stopwatch. Saat stopwatch dihentikan, hasil otomatis masuk ke kolom Lead Time.</div></div>
+      <span class="badge">Lead time awal dikosongkan</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th style="width:42px">No.</th><th>Item Proses</th><th class="num">Stopwatch</th><th class="num">Lead Time (detik)</th><th class="num">Lead Time (menit)</th><th class="num">SMV (Rp)</th><th class="no-print">Kontrol</th>
+        </tr></thead>
+        <tbody id="processBody"></tbody>
+        <tfoot><tr style="background:#f8fafc;font-weight:800">
+          <td colspan="3">TOTAL</td><td class="num" id="footSeconds">0,000</td><td class="num" id="footMinutes">0,000000</td><td class="num" id="footSmv">Rp0</td><td class="no-print"></td>
+        </tr></tfoot>
+      </table>
+    </div>
+    <div class="footer-actions no-print">
+      <button class="primary" id="addProcessBtn">＋ Tambah Proses</button>
+      <button class="soft" id="printBtn">Cetak / Simpan PDF</button>
+      <button class="soft" id="csvBtn">Ekspor CSV</button>
+      <button class="neutral" id="jsonBtn">Backup Data (JSON)</button>
+      <button class="neutral" id="importBtn">Impor Backup</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+    <p class="smallnote">Rumus mengikuti file contoh: SMV proses = nilai pengali × lead time dalam menit. Nilai pengali awal artikel Kiora adalah 270. Data tersimpan otomatis pada browser/perangkat yang digunakan.</p>
+  </section>
+</main>
+<script>
+const starterProcesses = [
+"Cutting Body",
+"Cutting Roll Tali Panjang",
+"Cutting Roll Tali Serut",
+"Cutting Roll Spunbond",
+"Cutting Resleting + Pasang Kepala Resleting",
+"Obras Awal",
+"Sewing Tali panjang",
+"Sewing Tali Serut",
+"Sewing Tali Vitrit",
+"Cutting Tali Serut",
+"Sewing Lapisan Resleting",
+"Assy Ring Kotak/Ring Jalan Di Tali Utama",
+"Assy Kunci Magnet",
+"Marking Lipit",
+"Obras Body & Komponen",
+"Sewing Tali Serut Utama & Assy Tali Serut Utama",
+"Sewing Saku & Komponennya",
+"Sewing Kerut Saku",
+"Sewing Kerut Body R/L",
+"Sewing Assy Saku dan Body",
+"Sewing Assy Body Bawah & Body R/L",
+"Sewing Assy Body R/L",
+"Sewing Assy Tali Utama ke Body Tas",
+"Sewing Resleting ke Body Tas",
+"Obras Akhir Finishing",
+"Sortir"
+];
+const STORAGE_KEY="dashboard_smv_produk_v1";
+let db = loadData();
+let selectedId = db.articles[0]?.id;
+let timers = {};
+let tickHandle = null;
+
+function uid(){return "a"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function loadData(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(raw){const d=JSON.parse(raw);if(d.articles?.length)return d;}
+  }catch(e){}
+  return {articles:[{id:uid(),name:"Kiora",rate:270,processes:starterProcesses.map((name)=>({id:uid(),name,seconds:null}))}]};
+}
+function save(){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(db));
+  const s=document.getElementById("saveStatus");s.textContent="Tersimpan otomatis • "+new Date().toLocaleTimeString("id-ID");
+}
+function article(){return db.articles.find(a=>a.id===selectedId)||db.articles[0]}
+function fmt(n,d=3){return Number(n||0).toLocaleString("id-ID",{minimumFractionDigits:d,maximumFractionDigits:d})}
+function rupiah(n){return new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n||0)}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function elapsed(id){const t=timers[id];return t?(t.accum+(t.running?(performance.now()-t.startedAt)/1000:0)):0}
+function isRunning(id){return !!timers[id]?.running}
+function render(){
+  const a=article(); if(!a)return;
+  const sel=document.getElementById("articleSelect");
+  sel.innerHTML=db.articles.map(x=>`<option value="${x.id}">${safe(x.name)}</option>`).join("");
+  sel.value=a.id;
+  document.getElementById("rateInput").value=a.rate;
+  document.getElementById("tableTitle").textContent="Daftar Proses – "+a.name;
+  const body=document.getElementById("processBody");
+  body.innerHTML="";
+  let total=0,measured=0,smvTotal=0;
+  a.processes.forEach((p,i)=>{
+    const sec=Number.isFinite(Number(p.seconds))&&p.seconds!==null&&p.seconds!==""?Number(p.seconds):null;
+    if(sec!==null){total+=sec;measured++;}
+    const mins=sec===null?null:sec/60;
+    const smv=mins===null?null:Number(a.rate||0)*mins;
+    if(smv!==null)smvTotal+=smv;
+    const run=isRunning(p.id), shown=elapsed(p.id);
+    const tr=document.createElement("tr");
+    tr.innerHTML=`
+      <td>${i+1}</td>
+      <td><input class="process-name" aria-label="Nama proses" value="${safe(p.name)}" data-name="${p.id}"></td>
+      <td class="num"><span class="timer ${run?'running':''}" id="timer-${p.id}">${fmt(shown)} s</span></td>
+      <td class="num"><input style="width:112px;text-align:right" type="number" min="0" step="0.001" placeholder="Belum diukur" value="${sec===null?'':sec}" data-seconds="${p.id}"></td>
+      <td class="num" id="mins-${p.id}">${mins===null?"—":fmt(mins,6)}</td>
+      <td class="num" id="smv-${p.id}">${smv===null?"—":rupiah(smv)}</td>
+      <td class="no-print"><div class="actions">
+        <button class="${run?'danger':'success'}" data-timer="${p.id}">${run?'Stop':'Start'}</button>
+        <button class="neutral" data-reset="${p.id}" title="Reset stopwatch">Reset</button>
+        <button class="danger" data-delete="${p.id}" title="Hapus proses">Hapus</button>
+      </div></td>`;
+    body.appendChild(tr);
+  });
+  document.getElementById("processCount").textContent=a.processes.length;
+  document.getElementById("totalSeconds").textContent=fmt(total)+" dtk";
+  document.getElementById("totalMinutes").textContent=fmt(total/60,6)+" menit";
+  document.getElementById("totalSmv").textContent=rupiah(smvTotal);
+  document.getElementById("measuredCount").textContent=measured+" / "+a.processes.length;
+  document.getElementById("footSeconds").textContent=fmt(total);
+  document.getElementById("footMinutes").textContent=fmt(total/60,6);
+  document.getElementById("footSmv").textContent=rupiah(smvTotal);
+}
+function updateLive(){
+  const a=article();if(!a)return;
+  a.processes.forEach(p=>{
+    const el=document.getElementById("timer-"+p.id);
+    if(el){el.textContent=fmt(elapsed(p.id))+" s";el.classList.toggle("running",isRunning(p.id));}
+    const btn=document.querySelector(`[data-timer="${p.id}"]`);
+    if(btn){btn.textContent=isRunning(p.id)?"Stop":"Start";btn.className=isRunning(p.id)?"danger":"success";}
+  });
+}
+function startTicker(){if(!tickHandle)tickHandle=setInterval(updateLive,25)}
+function stopTickerIfIdle(){if(!Object.values(timers).some(t=>t.running)&&tickHandle){clearInterval(tickHandle);tickHandle=null}}
+function startStop(id){
+  const a=article(),p=a.processes.find(x=>x.id===id);if(!p)return;
+  let t=timers[id]||{accum:0,running:false,startedAt:0};
+  if(!t.running){t.startedAt=performance.now();t.running=true;timers[id]=t;startTicker();}
+  else{
+    t.accum+=(performance.now()-t.startedAt)/1000;t.running=false;
+    p.seconds=Number(t.accum.toFixed(3));
+    timers[id]=t;save();render();stopTickerIfIdle();
+  }
+  updateLive();
+}
+function resetTimer(id){
+  const t=timers[id];
+  if(t?.running){t.accum+=(performance.now()-t.startedAt)/1000;t.running=false;}
+  timers[id]={accum:0,running:false,startedAt:0};
+  const p=article().processes.find(x=>x.id===id);if(p)p.seconds=null;
+  save();render();stopTickerIfIdle();
+}
+document.getElementById("articleSelect").addEventListener("change",e=>{selectedId=e.target.value;render()});
+document.getElementById("rateInput").addEventListener("change",e=>{article().rate=Math.max(0,Number(e.target.value)||0);save();render()});
+document.getElementById("addArticleBtn").onclick=()=>{
+  const name=prompt("Masukkan nama artikel/produk baru:");if(!name?.trim())return;
+  const a={id:uid(),name:name.trim(),rate:270,processes:[]};db.articles.push(a);selectedId=a.id;save();render();
+};
+document.getElementById("renameArticleBtn").onclick=()=>{
+  const name=prompt("Edit nama artikel:",article().name);if(!name?.trim())return;
+  article().name=name.trim();save();render();
+};
+document.getElementById("deleteArticleBtn").onclick=()=>{
+  if(db.articles.length===1){alert("Minimal harus ada satu artikel.");return;}
+  if(!confirm("Hapus artikel "+article().name+" beserta seluruh prosesnya?"))return;
+  article().processes.forEach(p=>delete timers[p.id]);
+  db.articles=db.articles.filter(x=>x.id!==selectedId);selectedId=db.articles[0].id;save();render();stopTickerIfIdle();
+};
+document.getElementById("addProcessBtn").onclick=()=>{
+  const name=prompt("Masukkan nama proses baru:");if(!name?.trim())return;
+  article().processes.push({id:uid(),name:name.trim(),seconds:null});save();render();
+};
+document.getElementById("processBody").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.timer)startStop(b.dataset.timer);
+  if(b.dataset.reset)resetTimer(b.dataset.reset);
+  if(b.dataset.delete){
+    const id=b.dataset.delete,p=article().processes.find(x=>x.id===id);
+    if(confirm('Hapus proses "'+p.name+'"?')){article().processes=article().processes.filter(x=>x.id!==id);delete timers[id];save();render();stopTickerIfIdle();}
+  }
+});
+document.getElementById("processBody").addEventListener("change",e=>{
+  const a=article();
+  if(e.target.dataset.name){const p=a.processes.find(x=>x.id===e.target.dataset.name);if(p){p.name=e.target.value.trim()||p.name;save();render();}}
+  if(e.target.dataset.seconds){const p=a.processes.find(x=>x.id===e.target.dataset.seconds);if(p){const v=e.target.value.trim();p.seconds=v===""?null:Math.max(0,Number(Number(v).toFixed(3)));if(timers[p.id]?.running){timers[p.id]={accum:p.seconds||0,running:false,startedAt:0};}save();render();stopTickerIfIdle();}}
+});
+document.getElementById("printBtn").onclick=()=>window.print();
+document.getElementById("csvBtn").onclick=()=>{
+  const a=article(),rows=[["No","Artikel","Item Proses","Lead Time (detik)","Lead Time (menit)","Nilai Pengali","SMV (Rp)"]];
+  a.processes.forEach((p,i)=>{const s=p.seconds===null||p.seconds===""?"":Number(p.seconds);rows.push([i+1,a.name,p.name,s,s===""?"":s/60,a.rate,s===""?"":s/60*a.rate]);});
+  const total=a.processes.reduce((x,p)=>x+(p.seconds==null?0:Number(p.seconds)),0);
+  rows.push(["","TOTAL","",total,total/60,a.rate,total/60*a.rate]);
+  const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+  download(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),`SMV_${a.name.replace(/[^\w-]+/g,"_")}.csv`);
+};
+document.getElementById("jsonBtn").onclick=()=>download(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}),"Backup_Dashboard_SMV.json");
+document.getElementById("importBtn").onclick=()=>document.getElementById("importFile").click();
+document.getElementById("importFile").addEventListener("change",async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{const d=JSON.parse(await file.text());if(!Array.isArray(d.articles)||!d.articles.length)throw Error();
+    if(confirm("Impor backup akan mengganti seluruh data dashboard saat ini. Lanjutkan?")){db=d;selectedId=db.articles[0].id;timers={};save();render();}
+  }catch(err){alert("File backup tidak valid.");}e.target.value="";
+});
+function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+render();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+let installPrompt=null;
+const bar=document.getElementById("pwaInstallBar"), btn=document.getElementById("pwaInstallBtn"), help=document.getElementById("pwaInstallHelp");
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;bar.style.display="block";help.textContent="Aplikasi siap dipasang."});
+btn.addEventListener("click",async()=>{
+ if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;bar.style.display="none";}
+ else help.textContent="iPhone: buka di Safari > Bagikan > Tambahkan ke Layar Utama. Windows: buka di Edge/Chrome lalu pilih Install di menu browser.";
+});
+if(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)bar.style.display="none";
+</script>
+</body>
+</html>

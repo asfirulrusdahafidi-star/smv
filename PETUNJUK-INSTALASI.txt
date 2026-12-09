@@ -1,0 +1,12 @@
+DASHBOARD SMV PRODUK — PAKET PWA
+
+1) Unggah SELURUH isi folder ini ke hosting website yang menggunakan HTTPS.
+2) WINDOWS 10/11: buka alamat HTTPS di Microsoft Edge. Pilih ikon Install pada address bar atau menu ... > Apps > Install this site as an app. Di Chrome gunakan menu Install page as app jika tersedia.
+3) IPHONE: buka alamat HTTPS melalui Safari > Bagikan > Tambahkan ke Layar Utama > Tambahkan.
+4) Buka aplikasi pertama kali saat online. Setelah cache tersimpan, aplikasi dapat digunakan offline.
+
+CATATAN:
+- PWA memerlukan HTTPS; file HTML yang dibuka langsung dari folder tidak dapat dipasang sebagai PWA.
+- Paket ini tidak menghasilkan installer .EXE atau .IPA; pemasangan memakai fitur browser.
+- Data tersimpan lokal pada browser/perangkat dan tidak otomatis sinkron antarperangkat.
+- Gunakan Backup Data (JSON) secara berkala.
